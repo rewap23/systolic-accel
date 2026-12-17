@@ -1,0 +1,17 @@
+.venv
+scaffold/
+.DS_Store
+
+# build outputs
+build/
+sw/build/
+__pycache__/
+results.xml
+*.vcd
+*.fst
+
+# SymbiYosys run directories (formal/<job>_<task>/)
+formal/*/
+
+# downloaded, not committed (see docs/ROADMAP.md Step 0)
+third_party/uvm-core/
