@@ -1,0 +1,65 @@
+# CI: every push / PR runs lint, unit tests, formal proofs, the UVM regression
+# (single-clock and CDC builds) and the SoC simulation.
+#
+# Turn jobs on as you reach each phase: a job whose `if:` is false is skipped.
+# Flip the `if: false` lines to `true` (or delete them) as phases are done.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - run: make lint
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install cocotb numpy pytest
+      - run: make unit PYTHON=python
+
+  formal:
+    if: false            # Phase 2: enable once the slang frontend works locally
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - run: make formal
+      - uses: actions/upload-artifact@v4      # counterexample traces on failure
+        if: failure()
+        with: { name: formal-traces, path: "formal/*/engine_*/*.vcd" }
+
+  uvm:
+    if: false            # Phase 3: enable once accel_smoke_test passes locally
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cdc: [0, 1]      # 1 = accel_subsys with two clocks (Phase 4)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - run: sudo apt-get update && sudo apt-get install -y z3   # Verilator's constraint solver
+      - run: git clone --depth 1 https://github.com/accellera-official/uvm-core.git third_party/uvm-core
+      - run: make regress CDC=${{ matrix.cdc }} SEEDS="1 2 3 4 5 6 7 8 9 10"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: uvm-logs-cdc${{ matrix.cdc }}, path: "build/uvm*/logs/" }
+
+  soc:
+    if: false            # Phase 5: enable once `make soc` prints PASS locally
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }   # third_party/picorv32
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-unknown-elf
+      - run: make soc CROSS=riscv64-unknown-elf-
