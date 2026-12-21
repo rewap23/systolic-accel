@@ -11,6 +11,7 @@
 //   a_row[1] -> PE10 --> PE11 --> PE12 --> PE13 --> (unused)
 //               |        |        |        |
 //   a_row[2] -> PE20 --> PE21 --> PE22 --> PE23 --> (unused)
+//               |        |        |        |
 //   a_row[3] -> PE30 --> PE31 --> PE32 --> PE33 --> (unused)
 //               |                           |
 //            (unused)                    (unused)
