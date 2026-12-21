@@ -9,6 +9,8 @@ __pycache__/
 results.xml
 *.vcd
 *.fst
+.pytest_cache
+
 
 # SymbiYosys run directories (formal/<job>_<task>/)
 formal/*/
