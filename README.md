@@ -1,4 +1,4 @@
-# systolic-accel: a 4×4 matrix-multiply accelerator for a RISC-V core
+# Systolic Array Accelerator: a 4×4 matrix-multiply accelerator for a RISC-V core
 
 ![ci](https://github.com/rewap23/systolic-accel/actions/workflows/ci.yml/badge.svg)
 
